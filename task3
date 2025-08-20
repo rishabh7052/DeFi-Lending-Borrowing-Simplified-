@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract SimpleLending {
+    mapping(address => uint256) public deposits;
+    mapping(address => uint256) public loans;
+
+    uint256 public interestRate = 5; // 5%
+
+    function deposit() external payable {
+        deposits[msg.sender] += msg.value;
+    }
+
+    function borrow(uint256 _amount) external {
+        require(_amount <= deposits[msg.sender] / 2, "Can borrow up to 50% of deposit");
+        loans[msg.sender] += _amount;
+        payable(msg.sender).transfer(_amount);
+    }
+
+    function repay() external payable {
+        require(msg.value >= loans[msg.sender], "Repay full loan");
+        uint256 interest = (loans[msg.sender] * interestRate) / 100;
+        deposits[msg.sender] += (msg.value - loans[msg.sender] - interest);
+        loans[msg.sender] = 0;
+    }
+}
